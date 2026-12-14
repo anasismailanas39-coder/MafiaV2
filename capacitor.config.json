@@ -1,0 +1,8 @@
+{
+  "appId": "com.mafia.socialgame",
+  "appName": "MAFIA",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#101522"
+  }
+}

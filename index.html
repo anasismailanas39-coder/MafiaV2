@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101522"><title>MAFIA — لعبة المافيا</title>
+<style>
+:root{--bg:#101522;--panel:#1b2435;--gold:#e4b85c;--muted:#aab4c5;--red:#b84b55;--green:#3e9871}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#25334b,#101522 55%);color:#f6f7fb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}main{width:min(100%,560px);margin:auto;padding:18px 15px 40px}.brand{text-align:center;padding:14px 0 18px}.sig{font-size:11px;letter-spacing:4px;color:var(--gold)}h1{font-size:42px;margin:3px 0;color:#fff;letter-spacing:2px}h2{font-size:23px;margin:8px 0 15px}h3{margin:5px 0 12px}.sub{color:var(--muted);font-size:14px}.card{background:linear-gradient(145deg,#202c40,#182132);border:1px solid #34435c;border-radius:19px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0003}button{border:0;border-radius:13px;padding:13px 15px;font-size:15px;font-weight:700;width:100%;margin:5px 0;color:#111827;background:var(--gold);cursor:pointer}button.secondary{background:#34445f;color:white}button.danger{background:#9e3f4b;color:white}button.green{background:var(--green);color:white}button:disabled{opacity:.4}input,select{width:100%;padding:13px;border-radius:11px;border:1px solid #43516a;background:#101827;color:white;font-size:16px;margin:6px 0}.row{display:flex;gap:8px;align-items:center}.row button{flex:1}.row input{flex:3}.player{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:11px;background:#111b2b;margin:6px 0}.pill{display:inline-block;border-radius:30px;padding:5px 12px;background:#34445f;color:#dbe5f5;font-size:12px}.role{font-size:32px;color:var(--gold);font-weight:800;margin:18px 0}.center{text-align:center}.hidden{display:none!important}.big{font-size:20px}.note{color:var(--muted);font-size:13px;line-height:1.7}.step{color:var(--gold);font-size:13px;margin-bottom:8px}.role-row{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #34435c}.role-row input{margin:0;text-align:center}.role-name{font-weight:700}.qr{background:white;padding:10px;border-radius:12px;display:inline-block;margin:8px}.qr img{display:block}.status{padding:10px;border-radius:10px;background:#111b2b;color:#cbd5e1;font-size:13px;margin:8px 0}.vote{display:flex;align-items:center;gap:10px;padding:10px;background:#111b2b;border-radius:11px;margin:6px 0}.vote input{width:auto;margin:0}.vote label{flex:1}.small{font-size:12px;color:var(--muted)}.section-title{display:flex;justify-content:space-between;align-items:center}.role-help{width:auto;margin:0;padding:7px 9px;background:transparent;color:#f6f7fb;text-align:right;font-size:14px}.narrator{border:1px solid #806b43;background:#292a2c;border-radius:14px;padding:13px;margin:10px 0}.narrator button{margin-top:8px}.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}.modal .card{width:min(100%,420px);margin:0}.modal.hidden{display:none!important}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}section:not(.hidden){animation:riseIn .28s ease-out}.card{backdrop-filter:blur(8px)}button{transition:transform .15s,filter .15s}button:active{transform:scale(.98);filter:brightness(1.12)}.silence-banner{padding:12px;border:1px solid #8b6bb4;background:#302541;border-radius:12px;margin:10px 0;color:#eadcff}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<body><main>
+<section id="home"><div class="brand"><div class="sig">SOCIAL DEDUCTION GAME</div><h1>MAFIA</h1><div class="sub">لا تثق بأحد… حتى أقرب أصدقائك</div></div><div class="card center"><div style="font-size:48px">🌙</div><h2>ليلة طويلة… وأسرار كثيرة</h2><p class="sub">العب مع أصدقائك أو على هاتف واحد</p></div><button onclick="showSetup('offline')">📱 العب أوفلاين — هاتف واحد</button><button class="green" onclick="showOnlineMenu()">🌐 العب أونلاين مع الأصدقاء</button><p class="note center">الأونلاين يحتاج اتصالاً بالإنترنت عند جميع اللاعبين.</p></section>
+
+<section id="onlineMenu" class="hidden"><div class="step">وضع اللعب أونلاين</div><h2>كيف تريد اللعب؟</h2><div class="card"><button class="green" onclick="createRoom()">＋ إنشاء غرفة جديدة</button><h3>الانضمام إلى غرفة</h3><input id="roomCodeInput" placeholder="أدخل رمز الغرفة"><input id="joinName" maxlength="18" placeholder="اسمك في اللعبة"><button onclick="joinRoom()">انضمام إلى الغرفة</button><p class="note">يمكنك أيضاً فتح رابط الدعوة الذي يرسله لك صاحب الغرفة.</p></div><button class="secondary" onclick="goHome()">رجوع</button></section>
+
+<section id="setup" class="hidden"><div class="step">01 / إعداد المباراة</div><h2>من سيشارك في اللعبة؟</h2><div class="card"><label>اسم اللاعب</label><div class="row"><input id="pname" maxlength="18" placeholder="اسم اللاعب"><button style="max-width:105px" onclick="addPlayer()">إضافة</button></div><div id="players"></div><p id="count" class="note">عدد اللاعبين: 0 / 15</p></div><div class="card"><div class="section-title"><h3>تخصيص الأدوار</h3><span class="pill">قابل للتعديل</span></div><p class="note">حدد عدد كل دور. يجب أن يساوي مجموع الأدوار عدد اللاعبين.</p><div id="roleEditor"></div><p id="roleTotal" class="note"></p><button class="green" onclick="startOffline()">وزّع الأدوار وابدأ</button></div><button class="secondary" onclick="goHome()">رجوع</button></section>
+
+<section id="pass" class="hidden center"><div class="step">02 / توزيع سري</div><h2>مرّر الهاتف</h2><div class="card"><div style="font-size:45px">📱</div><p class="sub">أعطِ الهاتف للاعب التالي فقط</p><div class="pill" id="passNum"></div><h2 id="passName"></h2><p class="note">تأكد أن الآخرين لا ينظرون إلى الشاشة.</p></div><button onclick="revealRole()">أنا مستعد — اكشف دوري</button></section>
+<section id="reveal" class="hidden center"><div class="step">03 / بطاقتك السرية</div><h2 id="revealName"></h2><div class="card"><div class="sub">دورك في هذه المباراة</div><div id="roleIcon" style="font-size:48px"></div><div class="role" id="roleName"></div><p id="roleDesc" class="note"></p></div><button onclick="hideRole()">حفظ الدور وإخفاؤه</button></section>
+<section id="night" class="hidden center"><div class="step">04 / الجولة</div><div style="font-size:55px">🌙</div><h2>حلّ الليل</h2><div class="card"><div class="narrator"><b>📜 الراوي — تعليمات الليل</b><p id="nightNarration" class="big" aria-live="polite">على الجميع إغماض أعينهم.</p><p id="nightProgress" class="note"></p><div class="row"><button class="secondary" id="nightPrev" onclick="moveNightNarrator(-1)">السابق</button><button id="nightNext" onclick="moveNightNarrator(1)">التالي</button></div></div><p class="note">اتبعوا تعليمات الراوي خطوة بخطوة، ونفّذوا الأدوار سراً.</p></div><div id="silentMafiaAction" class="card hidden"><h3>🤫 دور المافيا الساكت</h3><p class="note">مرّروا الهاتف سراً إلى لاعب المافيا الساكت. يمكنه اختيار أي لاعب حي، حتى نفسه أو أحد حلفائه، ليمنعه من الكلام خلال نقاش النهار القادم.</p><label for="silenceTarget">اختر اللاعب الذي سيسكت:</label><select id="silenceTarget"></select><button class="green" onclick="applySilence()">تأكيد الإسكات لهذه الليلة</button><p id="silenceStatus" class="small"></p></div><button onclick="showDay()">انتقل إلى النهار</button></section>
+<section id="day" class="hidden"><div class="step">05 / النقاش والتصويت</div><h2>حلّ النهار ☀️</h2>
+<div id="discussionStage" class="card"><div class="narrator"><b>📜 الراوي — مرحلة النقاش</b><p class="big">أشرقت الشمس… افتحوا أعينكم! أمامكم وقت للنقاش. تحدثوا وتبادلوا الشكوك وحاولوا اكتشاف المافيا.</p></div><p class="note">خذوا وقتكم في النقاش وجهاً لوجه، ثم اضغطوا للانتقال إلى التصويت السري.</p><button class="green" onclick="beginVoting()">انتهى النقاش — ابدأ التصويت</button></div>
+<div id="voteStage" class="card hidden"><div class="narrator"><b>📜 الراوي — مرحلة التصويت</b><p id="voteInstruction" class="big">مرّروا الهاتف إلى اللاعب الذي سيصوّت.</p><p id="voteProgress" class="note"></p></div><div id="voteList"></div><button class="danger" onclick="submitPlayerVote()">تأكيد صوتي</button><button class="secondary" onclick="skipPlayerVote()">امتناع عن التصويت</button></div>
+<div id="voteDoneStage" class="card hidden center"><div class="narrator"><b>📜 الراوي</b><p class="big">انتهى التصويت! افتحوا أعينكم جميعاً لمعرفة النتيجة.</p></div><button class="green" onclick="revealVoteResult()">إظهار نتيجة التصويت</button></div>
+</section>
+<section id="result" class="hidden center"><div class="step">06 / نتيجة التصويت</div><div style="font-size:48px">⚖️</div><h2 id="resultTitle">نتيجة التصويت</h2><div class="card"><p id="resultText" class="big"></p><p id="winText" class="role"></p></div><button id="nextRoundBtn" onclick="nextNight()">ابدأ ليلة جديدة</button><button class="secondary" onclick="goHome()">إنهاء المباراة</button></section>
+
+<section id="hostRoom" class="hidden"><div class="step">أونلاين / صاحب الغرفة</div><h2>غرفتك جاهزة 🎉</h2><div class="card center"><p class="note">امسح رمز QR أو أرسل رمز الغرفة لأصدقائك</p><div id="qrCode" class="qr"></div><div class="pill" id="hostCode"></div><button class="secondary" onclick="copyRoomLink()">نسخ رابط الدعوة</button><button class="secondary" onclick="copyRoomCode()">نسخ رمز الغرفة</button></div><div class="card"><div class="section-title"><h3>اللاعبون</h3><span class="pill" id="onlineCount">1 لاعب</span></div><div id="onlinePlayers"></div><p class="note">يجب أن يكون هناك 5 لاعبين على الأقل.</p></div><div class="card"><h3>اختيار الأدوار</h3><p class="note">عدّل الأعداد، ويجب أن يساوي المجموع عدد اللاعبين المتصلين.</p><div id="onlineRoleEditor"></div><p id="onlineRoleTotal" class="note"></p><button class="green" onclick="startOnlineGame()">ابدأ المباراة ووزّع الأدوار</button></div><button class="secondary" onclick="leaveOnline()">إغلاق الغرفة</button></section>
+<section id="guestRoom" class="hidden center"><div class="step">أونلاين / لاعب</div><h2>تم الانضمام إلى الغرفة</h2><div class="card"><div style="font-size:48px">🕵️</div><p id="guestStatus" class="big">بانتظار صاحب الغرفة…</p><div id="guestRoleCard" class="hidden"><div class="role" id="guestRole"></div><p id="guestRoleDesc" class="note"></p></div></div><button class="secondary" onclick="leaveOnline()">مغادرة الغرفة</button></section>
+</main><div id="roleModal" class="modal hidden" onclick="if(event.target===this)closeRoleInfo()"><div class="card"><div class="section-title"><h2 id="modalRoleTitle">الدور</h2><button class="secondary" style="width:auto" onclick="closeRoleInfo()">✕</button></div><div id="modalRoleIcon" style="font-size:42px;text-align:center"></div><p id="modalRoleDesc" class="note"></p><button onclick="closeRoleInfo()">حسناً</button></div></div>
+<script>
+let players=[],roles=[],alive=[],turn=0,selected=-1,round=1,mode='offline';
+let voteOrder=[],voteIndex=0,votes=[],voteTally=[];
+let silencedPlayer=null,gameFinished=false;
+const roleData={'مافيا':['🔪','أنت من المافيا. حاول ألا ينكشف أمرك.'],'طبيب':['🩺','اختر لاعباً لحمايته كل ليلة.'],'محقق':['🔎','تحقق من فريق لاعب كل ليلة.'],'مواطن':['🧑‍🌾','استخدم النقاش والاستنتاج لكشف المافيا.'],'حارس':['🛡️','احمِ لاعباً من الخطر وفق اتفاق المجموعة.'],'مهرج':['🤡','إذا حصلت على أكبر عدد من الأصوات وتم إخراجك بالتصويت، تفوز فوراً وتنتهي المباراة.'],'مافيا ساكت':['🤫','كل ليلة اختر لاعباً حياً واحداً ليسمح لك بإسكاته خلال نقاش النهار التالي. يمكنك اختيار نفسك أو أحد حلفائك من المافيا.'],'قناص':['🎯','لديك قدرة خاصة مرة واحدة حسب قواعد المجموعة.']};
+const roleIcons=Object.fromEntries(Object.entries(roleData).map(([k,v])=>[k,v[0]]));
+let nightNarratorSteps=[],nightNarratorIndex=0;
+function buildNightNarrator(){
+ nightNarratorSteps=['حلّ الليل على القرية… على الجميع إغماض أعينهم.'];
+ const prompts=[
+  ['مافيا','المافيا، افتحوا أعينكم بهدوء. تعرّفوا على بعضكم واختاروا لاعباً لاستهدافه.','المافيا، أغلقوا أعينكم.'],
+  ['مافيا ساكت','مافيا الساكت، افتح عينيك سراً واختر لاعباً حياً واحداً ليُمنع من الكلام في نقاش النهار القادم. يمكنك اختيار نفسك أو حليف من المافيا.','مافيا الساكت، أغلق عينيك.'],
+  ['طبيب','الطبيب، افتح عينيك. اختر لاعباً لحمايته هذه الليلة.','أيها الطبيب، أغلق عينيك.'],
+  ['محقق','المحقق، افتح عينيك. اختر لاعباً للتحقق من هويته، ثم أغلق عينيك.','أيها المحقق، أغلق عينيك.'],
+  ['حارس','الحارس، افتح عينيك. اختر لاعباً لحراسته حسب قواعد لعبتكم.','أيها الحارس، أغلق عينيك.'],
+  ['قناص','القناص، افتح عينيك. إذا أردت استخدام قدرتك، اتبعوا القواعد المتفق عليها.','أيها القناص، أغلق عينيك.']
+ ];
+ prompts.forEach(([role,open,close])=>{if(roles.includes(role)){nightNarratorSteps.push(open);nightNarratorSteps.push(close)}});
+ nightNarratorSteps.push('انتهت أدوار الليل… على الجميع فتح أعينهم. لقد أشرقت الشمس وبدأ النهار.');
+ nightNarratorIndex=0;renderNightNarrator();
+}
+function renderNightNarrator(){
+ const text=document.getElementById('nightNarration');if(!text)return;
+ text.textContent=nightNarratorSteps[nightNarratorIndex]||nightNarratorSteps[0];
+ document.getElementById('nightProgress').textContent=`الخطوة ${nightNarratorIndex+1} من ${nightNarratorSteps.length}`;
+ document.getElementById('nightPrev').disabled=nightNarratorIndex===0;
+ document.getElementById('nightNext').textContent=nightNarratorIndex===nightNarratorSteps.length-1?'إعادة من البداية':'التالي';
+}
+function moveNightNarrator(delta){if(delta===1&&nightNarratorIndex===nightNarratorSteps.length-1){nightNarratorIndex=0}else{nightNarratorIndex=Math.max(0,Math.min(nightNarratorSteps.length-1,nightNarratorIndex+delta))}renderNightNarrator()}
+function showNight(){buildNightNarrator();prepareSilenceAction();show('night')}
+function prepareSilenceAction(){const box=document.getElementById('silentMafiaAction'),sel=document.getElementById('silenceTarget');if(!roles.includes('مافيا ساكت')){box.classList.add('hidden');return}box.classList.remove('hidden');sel.innerHTML=players.map((p,i)=>alive[i]?`<option value="${i}">${escapeHtml(p)}${roles[i]==='مافيا' || roles[i]==='مافيا ساكت'?' — مافيا':''}</option>`:'').join('');document.getElementById('silenceStatus').textContent=silencedPlayer===null?'لم يتم اختيار لاعب بعد.':'تم اختيار لاعب لهذه الجولة السابقة؛ يمكنك اختيار لاعب جديد.'}
+function applySilence(){const sel=document.getElementById('silenceTarget');if(!sel.value)return alert('اختر لاعباً');silencedPlayer=Number(sel.value);document.getElementById('silenceStatus').textContent=`تم تسجيل إسكات ${players[silencedPlayer]} للنهار القادم.`;alert('تم تسجيل الاختيار. أخفوا الهاتف وأكملوا الليل.');}
+function showRoleInfo(role){let d=roleData[role];if(!d)return;document.getElementById('modalRoleTitle').textContent=role;document.getElementById('modalRoleIcon').textContent=d[0];document.getElementById('modalRoleDesc').textContent=d[1];document.getElementById('roleModal').classList.remove('hidden')}
+function closeRoleInfo(){document.getElementById('roleModal').classList.add('hidden')}
+function stopNarrator(){} // الراوي كتابي فقط، دون صوت.
+
+const sections=['home','onlineMenu','setup','pass','reveal','night','day','result','hostRoom','guestRoom'];
+function show(id){stopNarrator();sections.forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}function goHome(){show('home')}
+function showSetup(){mode='offline';players=[];renderPlayers();buildRoleEditor('roleEditor','roleTotal',0);show('setup')}
+function addPlayer(){let x=document.getElementById('pname'),n=x.value.trim();if(!n)return;if(players.length>=15)return alert('الحد الأقصى 15 لاعباً');if(players.some(p=>p.toLowerCase()===n.toLowerCase()))return alert('هذا الاسم موجود بالفعل');players.push(n);x.value='';renderPlayers();buildRoleEditor('roleEditor','roleTotal',players.length)}
+function removePlayer(i){players.splice(i,1);renderPlayers();buildRoleEditor('roleEditor','roleTotal',players.length)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderPlayers(){document.getElementById('players').innerHTML=players.map((p,i)=>`<div class="player"><span>${i+1}. ${escapeHtml(p)}</span><button class="danger" style="width:auto;padding:6px 12px;margin:0" onclick="removePlayer(${i})">حذف</button></div>`).join('');document.getElementById('count').textContent=`عدد اللاعبين: ${players.length} / 15`}
+function buildRoleEditor(container,totalId,n){let defaults={'مافيا':Math.max(1,Math.floor(n/5)),'طبيب':n>=5?1:0,'محقق':n>=5?1:0,'مواطن':Math.max(0,n-Math.max(1,Math.floor(n/5))-(n>=5?2:0)),'حارس':0,'مهرج':0,'مافيا ساكت':0,'قناص':0};let old={};document.querySelectorAll('#'+container+' input[data-role]').forEach(i=>old[i.dataset.role]=+i.value);document.getElementById(container).innerHTML=Object.keys(roleData).map(r=>`<div class="role-row"><button type="button" class="role-help" onclick="showRoleInfo('${r}')"><span>${roleIcons[r]} </span><span class="role-name">${r}</span> <small>ⓘ اضغط للشرح</small></button><input type="number" min="0" max="15" data-role="${r}" value="${old[r]!==undefined?old[r]:defaults[r]}" onchange="updateRoleTotal('${container}','${totalId}',${n})"></div>`).join('');updateRoleTotal(container,totalId,n)}
+function getRoleCounts(container){let o={};document.querySelectorAll('#'+container+' input[data-role]').forEach(i=>o[i.dataset.role]=Math.max(0,Math.min(15,+i.value||0)));return o}
+function updateRoleTotal(container,totalId,n){let c=getRoleCounts(container),sum=Object.values(c).reduce((a,b)=>a+b,0);document.getElementById(totalId).textContent=`مجموع الأدوار: ${sum} / ${n} لاعب`+(sum===n&&n>=5?' — جاهز للبدء':' — عدّل الأعداد لتطابق عدد اللاعبين');document.getElementById(totalId).style.color=sum===n&&n>=5?'#7bd6a9':'#e4b85c'}
+function makeRoles(counts,n){let arr=[];Object.entries(counts).forEach(([r,c])=>{for(let i=0;i<c;i++)arr.push(r)});if(arr.length!==n)return null;for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function startOffline(){if(players.length<5)return alert('تحتاج إلى 5 لاعبين على الأقل');let r=makeRoles(getRoleCounts('roleEditor'),players.length);if(!r)return alert('مجموع الأدوار يجب أن يساوي عدد اللاعبين');roles=r;alive=players.map(()=>true);turn=0;round=1;silencedPlayer=null;gameFinished=false;showPass()}
+function showPass(){if(turn>=players.length){showNight();return}document.getElementById('passNum').textContent=`اللاعب ${turn+1} من ${players.length}`;document.getElementById('passName').textContent=players[turn];show('pass')}
+function revealRole(){let r=roles[turn];document.getElementById('revealName').textContent=players[turn];document.getElementById('roleIcon').textContent=roleIcons[r];document.getElementById('roleName').textContent=r;document.getElementById('roleDesc').textContent=roleData[r][1];show('reveal')}
+function hideRole(){turn++;showPass()}
+function showDay(){
+ const oldBanner=document.getElementById('silenceDayBanner');if(oldBanner)oldBanner.remove();if(silencedPlayer!==null&&alive[silencedPlayer]){const b=document.createElement('div');b.id='silenceDayBanner';b.className='silence-banner';b.textContent=`🤫 ${players[silencedPlayer]} ممنوع من الكلام خلال نقاش هذا النهار بسبب قدرة المافيا الساكت.`;document.getElementById('discussionStage').prepend(b)}
+ document.getElementById('discussionStage').classList.remove('hidden');
+ document.getElementById('voteStage').classList.add('hidden');
+ document.getElementById('voteDoneStage').classList.add('hidden');
+ show('day');
+}
+function beginVoting(){
+ voteOrder=players.map((p,i)=>i).filter(i=>alive[i]);voteIndex=0;votes=[];
+ if(!voteOrder.length)return;
+ document.getElementById('discussionStage').classList.add('hidden');
+ document.getElementById('voteDoneStage').classList.add('hidden');
+ document.getElementById('voteStage').classList.remove('hidden');
+ showCurrentVoter();
+}
+function showCurrentVoter(){
+ if(voteIndex>=voteOrder.length){
+  document.getElementById('voteStage').classList.add('hidden');
+  document.getElementById('voteDoneStage').classList.remove('hidden');return;
+ }
+ const voter=voteOrder[voteIndex];
+ document.getElementById('voteInstruction').textContent=`الدور الآن على: ${players[voter]} — اختروا سراً من تريدون التصويت ضده.`;
+ document.getElementById('voteProgress').textContent=`تصويت اللاعب ${voteIndex+1} من ${voteOrder.length}`;
+ document.getElementById('voteList').innerHTML=players.map((p,i)=>alive[i]?`<div class="vote"><input type="radio" name="vote" value="${i}" id="v${i}"><label for="v${i}">${escapeHtml(p)}</label></div>`:'').join('');
+}
+function submitPlayerVote(){let c=document.querySelector('input[name="vote"]:checked');if(!c)return alert('اختر لاعباً أو اضغط امتناع عن التصويت');votes.push({voter:voteOrder[voteIndex],target:+c.value});voteIndex++;showCurrentVoter()}
+function skipPlayerVote(){votes.push({voter:voteOrder[voteIndex],target:null});voteIndex++;showCurrentVoter()}
+function revealVoteResult(){
+ voteTally=players.map(()=>0);votes.forEach(v=>{if(v.target!==null&&alive[v.target])voteTally[v.target]++});
+ const max=Math.max(0,...voteTally),leaders=players.map((p,i)=>i).filter(i=>alive[i]&&voteTally[i]===max&&max>0);
+ if(leaders.length===1){selected=leaders[0];alive[selected]=false;if(roles[selected]==='مهرج'){finishResult(`🤡 تم إخراج ${players[selected]} بالتصويت، وكان دوره المهرج! المهرج يفوز فوراً وتنتهي المباراة.`,'فوز المهرج! 🎉');return}finishResult(`حصل ${players[selected]} على أكبر عدد من الأصوات (${max}). تم إخراجه من اللعبة، وكان دوره: ${roles[selected]}.`)}
+ else if(leaders.length>1){finishResult(`تعادل التصويت بين: ${leaders.map(i=>players[i]).join('، ')} (${max} أصوات لكل لاعب). لا يتم إخراج أحد هذه الجولة.`)}
+ else{finishResult('لم يحصل أي لاعب على أصوات. لا يتم إخراج أحد هذه الجولة.')}
+}
+function finishResult(text,forcedWin=''){let mafAlive=players.reduce((a,p,i)=>a+(alive[i]&&(roles[i]==='مافيا'||roles[i]==='مافيا ساكت')?1:0),0),townAlive=players.reduce((a,p,i)=>a+(alive[i]&&roles[i]!=='مافيا'&&roles[i]!=='مافيا ساكت'?1:0),0);let win=forcedWin||(mafAlive===0?'يفوز فريق المواطنين! 🎉':mafAlive>=townAlive?'تفوز المافيا! 🌑':'');gameFinished=!!win;document.getElementById('resultTitle').textContent='نتيجة التصويت';document.getElementById('resultText').textContent=text;document.getElementById('winText').textContent=win;document.getElementById('nextRoundBtn').style.display=gameFinished?'none':'block';show('result')}
+function nextNight(){if(gameFinished)return;silencedPlayer=null;round++;showNight()}
+
+// Online rooms use PeerJS WebRTC data connections. The room owner is the host.
+let peer=null,hostPeer=null,connections={},guestConn=null,roomId='',isHost=false,onlineName='',onlineRoster=[],onlineRoles=[];
+function showOnlineMenu(){show('onlineMenu')}
+function setStatus(id,msg){document.getElementById(id).textContent=msg}
+function createRoom(){if(typeof Peer==='undefined')return alert('تعذر تحميل خدمة الاتصال. تحقق من الإنترنت ثم أعد المحاولة.');isHost=true;onlineName='صاحب الغرفة';peer=new Peer();setStatus('hostCode','جارٍ إنشاء الغرفة…');peer.on('open',id=>{roomId=id;document.getElementById('hostCode').textContent='رمز الغرفة: '+id;onlineRoster=[{name:onlineName,host:true}];renderOnlinePlayers();document.getElementById('qrCode').innerHTML='';let invite=location.href.split('?')[0]+'?room='+encodeURIComponent(id);new QRCode(document.getElementById('qrCode'),{text:invite,width:180,height:180});buildRoleEditor('onlineRoleEditor','onlineRoleTotal',1);show('hostRoom')});peer.on('connection',conn=>{connections[conn.peer]=conn;conn.on('data',data=>handleHostData(conn,data));conn.on('close',()=>{delete connections[conn.peer];onlineRoster=onlineRoster.filter(p=>p.peer!==conn.peer);renderOnlinePlayers();broadcastLobby()})});peer.on('error',e=>alert('مشكلة في الاتصال: '+e.type));}
+function handleHostData(conn,data){if(data.type==='join'){let name=String(data.name||'لاعب').slice(0,18);if(onlineRoster.some(p=>p.peer===conn.peer))return;onlineRoster.push({name,peer:conn.peer});renderOnlinePlayers();broadcastLobby()} }
+function renderOnlinePlayers(){document.getElementById('onlinePlayers').innerHTML=onlineRoster.map((p,i)=>`<div class="player"><span>${i+1}. ${escapeHtml(p.name)} ${p.host?'👑':''}</span><small>${p.host?'المضيف':'متصل'}</small></div>`).join('');document.getElementById('onlineCount').textContent=onlineRoster.length+' لاعب';updateRoleTotal('onlineRoleEditor','onlineRoleTotal',onlineRoster.length)}
+function broadcastLobby(){Object.values(connections).forEach(c=>{if(c.open)c.send({type:'lobby',players:onlineRoster.map(p=>p.name)})})}
+function joinRoom(){let id=document.getElementById('roomCodeInput').value.trim(),name=document.getElementById('joinName').value.trim();if(!id)return alert('أدخل رمز الغرفة');if(!name)return alert('اكتب اسمك');if(typeof Peer==='undefined')return alert('تعذر تحميل خدمة الاتصال. تحقق من الإنترنت.');isHost=false;onlineName=name;peer=new Peer();peer.on('open',()=>{guestConn=peer.connect(id);hostPeer=id;guestConn.on('open',()=>{guestConn.send({type:'join',name});setStatus('guestStatus','متصل! بانتظار صاحب الغرفة…');show('guestRoom')});guestConn.on('data',handleGuestData);guestConn.on('error',()=>alert('تعذر الانضمام. تأكد من رمز الغرفة.'));});peer.on('error',e=>alert('تعذر الاتصال بالغرفة: '+e.type))}
+function handleGuestData(data){if(data.type==='lobby')setStatus('guestStatus','المتصلون: '+data.players.join('، ')+' — بانتظار بدء المباراة');if(data.type==='role'){document.getElementById('guestRole').textContent=data.role;document.getElementById('guestRoleDesc').textContent=roleData[data.role]?.[1]||'';document.getElementById('guestRoleCard').classList.remove('hidden');setStatus('guestStatus','تم توزيع الأدوار — هذه بطاقتك السرية');}if(data.type==='phase')setStatus('guestStatus',data.text)}
+function startOnlineGame(){if(onlineRoster.length<5)return alert('تحتاج إلى 5 لاعبين على الأقل');let counts=getRoleCounts('onlineRoleEditor'),r=makeRoles(counts,onlineRoster.length);if(!r)return alert('مجموع الأدوار يجب أن يساوي عدد اللاعبين المتصلين');onlineRoles=r;onlineRoster.forEach((p,i)=>{if(p.host){alert('تم توزيع الأدوار! دورك: '+r[i]+' — لا تُظهر الشاشة لأحد.')}else{let c=connections[p.peer];if(c&&c.open)c.send({type:'role',role:r[i]})}});Object.values(connections).forEach(c=>{if(c.open)c.send({type:'phase',text:'بدأت المباراة! اتبعوا تعليمات صاحب الغرفة.'})});}
+function copyRoomCode(){if(!roomId)return; navigator.clipboard?.writeText(roomId).then(()=>alert('تم نسخ رمز الغرفة')).catch(()=>prompt('انسخ رمز الغرفة:',roomId))}
+function copyRoomLink(){let u=location.href.split('?')[0]+'?room='+encodeURIComponent(roomId);navigator.clipboard?.writeText(u).then(()=>alert('تم نسخ رابط الدعوة')).catch(()=>prompt('انسخ الرابط:',u))}
+function leaveOnline(){try{Object.values(connections).forEach(c=>c.close());guestConn?.close();peer?.destroy()}catch(e){}peer=null;connections={};guestConn=null;roomId='';onlineRoster=[];show('home')}
+window.addEventListener('load',()=>{let id=new URLSearchParams(location.search).get('room');if(id){showOnlineMenu();document.getElementById('roomCodeInput').value=id}});
+</script></body></html>
